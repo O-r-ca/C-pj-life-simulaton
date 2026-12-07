@@ -48,42 +48,45 @@ struct EventView {
     std::vector<std::string> choices;
 };
 
-EventView Engine::currentEvent();   // 지금 상황을 데이터로 반환
-void Engine::choose(int index);     // 선택을 받아 진행
+EventView Engine::currentEvent();            // 지금 상황을 데이터로 반환
+void Engine::choose(int index);              // 선택을 받아 진행
+std::vector<std::string> Engine::chronicle(); // 연대기 문장들 (오래된 순)
+std::vector<YearRecord> Engine::yearlyRecords(); // 해마다의 속성 기록 (그래프용)
 ```
 
 이렇게 하면 콘솔, ImGui, 웹 등 화면을 바꿔도 엔진은 그대로다.
 
-## 화면(GUI) 계획
-- 라이브러리: **Dear ImGui + ImPlot** (SDL 또는 GLFW 백엔드). 빌드는 CMake.
-- 한글 폰트를 별도로 불러와야 글자가 깨지지 않는다.
-- 화면 구성: 인생 진행 화면(상황 글 + 선택지 버튼), 연대기 화면, 평행 세계 비교 화면(그래프 포함).
-- 처음엔 버튼과 글자만 있는 투박한 화면으로 충분하다. 꾸미기는 나중에.
+## 화면(GUI)
+- **Dear ImGui + ImPlot**, 창은 GLFW. 빌드는 CMake(FetchContent로 라이브러리를 받는다). 화면에 쓸 한글은 완성형 2350자 목록(`ui/imgui/KoreanCommon.inc`) 기준이다.
+- 화면 구성: 시작(이름, 세계 고르기), 인생 진행(글 + 선택지 + 연대기), 평행 세계 비교(세계 A/B 그래프와 연대기 나란히).
+- 엔진 인터페이스는 화면 모양 때문에 복잡해지지 않게 단순하게 유지한다.
 
-## 첫 목표 (지금 할 것)
-GUI를 먼저 만들되, 엔진 자리에는 **가짜 엔진(더미 데이터)**을 둔다.
-- ImGui 창을 띄운다 (CMake 환경 세팅, 한글 폰트 포함).
-- 가짜 엔진이 고정된 이벤트와 선택지를 돌려주고, 버튼을 누르면 다음 장면으로 넘어간다.
-- 나중에 가짜 엔진을 진짜 엔진으로 교체한다. 화면 코드는 그대로 유지돼야 한다.
+## 현재 상태와 일정
+진짜 엔진(`SimEngine`: 수식 기반 규칙, 시드 고정 난수), 스토리 14장면, 세계 8개, ImGui 3개 화면, 테스트와 밸런스 리포트까지 있다. 세계 수치는 아직 임시값이다.
 
-화면 모양 때문에 엔진 인터페이스(`EventView`, `choose`)가 복잡해지지 않도록 단순하게 유지한다.
+최종 제출 12/14.
+- 12/1~3: 엔진을 확정 JSON 형식으로 전환, 정책 사전 작성
+- 12/4~6: 서울/지방 분기 추가, 세계별 정책 수치 입력
+- 12/7~9: 평행 세계 비교 화면, 연대기 완성
+- 12/10~11: 밸런스 테스트, 버그 수정
+- 12/12~13: 보고서 PDF, 3분 시연 영상
+- 12/14: 최종 제출
 
-## 폴더 구조 (초안)
+## 폴더 구조
 ```
-project/
 ├─ CMakeLists.txt
-├─ engine/      # 엔진 (화면 의존 없음)
-├─ scenarios/   # 시나리오 규칙 JSON
-├─ story/       # 이벤트·선택지 JSON
-├─ ui/          # 화면 (console, imgui 교체 가능)
-├─ data/        # KOSIS 등 초기 통계 데이터
-└─ tests/
+├─ engine/        # 엔진 (화면 의존 없음): SimEngine, Expr, Worlds, FakeEngine
+├─ story/         # 스토리 JSON (life.json, 화면 개발용 fake_story.json)
+├─ scenarios/     # 시나리오 JSON (worlds.json: 세계 수치와 매년 규칙)
+├─ ui/imgui/      # ImGui 화면
+├─ docs/          # 정책 조사 (policy_research.md)
+└─ tests/         # sim_engine_test, fake_engine_test, balance_report
 ```
 
 ## 상세 문서
-엔진을 구현하기 전에 아래 두 문서를 먼저 읽는다.
-- @ENGINE_SPEC.md : 엔진 동작 규칙 (effects 적용, 정책 적용, 자동 정산, 엔딩, 로더 검증)
-- @JSON_RULES.md : 이벤트·시나리오·정책 사전 JSON 형식
+데이터나 엔진을 고치기 전에 아래 두 문서를 먼저 읽는다. 둘 다 현재 코드 기준이며, 코드와 다르면 코드가 맞고 문서를 고친다.
+- @ENGINE_SPEC.md : 엔진 동작 (수식, 인생 진행 순서, 난수와 세계 비교, 도구, 한계)
+- @JSON_RULES.md : 스토리·시나리오 JSON 형식과 작성 규칙
 
 ## 작업 방식
 - 사용자는 한국어로 대화하고, 편안한 대화체와 간결한 답변을 선호한다.
