@@ -16,6 +16,11 @@
 - 참/거짓 속성은 1/0이다. (`married`, `in_seoul` 등)
 - 값 자리에는 숫자나 수식 문자열을 쓴다. 수식은 `+ - * / ( )`, 비교·논리, `min`, `max`, `clamp`가 된다. 비교·논리 결과는 1/0이다.
 
+## 사건과 장면의 차이
+- **장면(`scenes`)**: 정해진 나이에 모든 인생에서 나오고, 플레이어가 선택한다.
+- **사건(`events`)**: 해마다 확률로 일어나거나 안 일어나는 자동 사건이다. 선택을 묻지 않고 연대기에 한 줄이 남는다.
+- 선택이 필요한 일은 장면으로, "일어날 수도 있는 일"은 사건으로 쓴다. 사건의 확률을 집안·소득·세계 수치로 조절하는 것이 이 게임의 재미다.
+
 ## 스토리 파일 (`story/life.json`)
 
 ```json
@@ -72,6 +77,26 @@
 - `outcomes`가 없으면 선택지의 `set`/`log`가 확정 결과다.
 - `restart: true`: 인생을 처음부터 다시 시작한다. 마지막 장면에서 쓴다.
 
+### 사건 (`events`)
+```json
+{ "id": "parent_care", "if": "age >= 35 && age <= 52",
+  "chance": "parent_care_chance * (1.4 - 0.4 * family)",
+  "outcomes": [
+    { "weight": 0.4, "set": { "caring": 0.6 }, "log": "부모님을 요양 시설에 모셨다." },
+    { "weight": 0.6, "set": { "caring": 1 },   "log": "부모님을 직접 돌봤다." }
+  ] }
+```
+- `id`: 사건 고유 이름. 장면 id, 다른 사건 id와 겹치면 오류다.
+- `if`: (선택) 조건 수식. 이 조건이 참인 해에만 판정한다. 나이 범위, 상태(`job_stable`, `married`) 등을 쓴다.
+- `chance`: **한 해에** 일어날 확률 수식. 0~1로 보정된다. 이 값이 사건의 빈도를 정한다. (평균 발생 횟수 ≈ 확률 × 조건이 참인 해 수)
+- `repeat`: `true`면 여러 번 일어날 수 있다. 기본은 한 인생에 한 번.
+- 결과: `outcomes`(가중치로 하나 뽑힘) 또는 `set`/`log`(확정). 쓰는 법은 선택지와 같다.
+- 사건의 `log` 앞에는 엔진이 사건이 일어난 해의 나이를 붙인다. `log`가 없으면 연대기에 남지 않는다.
+- 사건은 `events` 배열 순서대로 판정되고, 앞 사건의 결과가 뒤 사건의 `if`와 `chance`에 바로 반영된다.
+- **사건이 장면에 영향을 주려면** 사건이 속성(플래그)을 바꾸고, 장면의 `text`의 `if`와 `weight`가 그 속성을 읽게 한다. (예: 연애 사건이 `dating`을 1로 → 결혼 장면의 `weight`에 `dating`을 곱함)
+- 사건 확률에 **집안(`family`: 0 어려움, 1 평범, 2 넉넉)** 을 곱하면 시작 상황이 확률을 바꾼다. 세계 수치(`..._chance`)를 곱하면 시대 상황이 확률을 바꾼다.
+- 사건은 선택을 묻지 못하고, 조건에 따라 장면을 건너뛰게 만들 수도 없다. (같은 선택 목록으로 여러 세계를 비교하려면 장면 순서가 모든 세계에서 같아야 하기 때문이다)
+
 ### 확률을 쓸 때
 - 세계에 따라 확률이 달라지게 하려면 `weight`에 시나리오 수치를 넣는다. (예: `"weight": "in_seoul + (1 - in_seoul) * local_job_survival"`)
 - 여러 결과의 `weight`를 `x`와 `1 - x` 쌍으로 쓰면 합이 1로 맞는다. `clamp(..., 0.05, 0.95)`로 극단값을 막는다.
@@ -107,8 +132,11 @@
 - 세계 이름과 설명은 특정 정치 성향을 드러내지 않는다.
 
 ### 현재 속성 (`agent`)
-`age`, `income`(연봉), `partner_income`, `assets`(현금, 음수 가능), `debt`, `deposit`(보증금), `house_value`, `pension`(적립), `married`, `children`, `in_seoul`, `own_home`, `student`, `job_stable`, `skill`, `health`, `caring`.
+`age`, `income`(연봉), `partner_income`, `assets`(현금, 음수 가능), `debt`, `deposit`(보증금), `house_value`, `pension`(적립), `married`, `children`, `in_seoul`, `own_home`, `student`, `job_stable`, `skill`, `health`, `caring`, `family`(집안: 0 어려움, 1 평범, 2 넉넉, 첫 장면 `origin`에서 정해짐), `dating`(연애 중), `had_pandemic`, `had_recession`(그 사건을 겪었는지, 밸런스 집계용).
 **순자산** = `assets + deposit + house_value - debt`. 새 속성은 `agent`에 선언하고 `yearly`나 `set`에서 쓰면 된다.
+
+### 시대 상황(세계)을 추가하는 법
+정책 세계뿐 아니라 시대 상황(감염병 재유행, 금융위기 등)도 세계다. 사건 확률 수치(`pandemic_chance`, `recession_chance`)와 시작 시점(`pandemic_from`, `recession_from`), 충격 크기(`recession_house_drop`, `wage_growth`, `interest_rate`)를 `params`로 바꾸면 된다. 사건 쪽은 `events`의 `chance`와 `if`가 이 수치를 읽는다.
 
 ### 새 정책(수치)을 추가하는 순서
 1. `docs/policy_research.md`에서 그 정책의 "게임 반영"을 확인하고, 필요하면 조사 내용을 먼저 갱신한다. (출처와 기준일 포함)
@@ -126,6 +154,7 @@
 - 수식에서 쓴 이름이 `agent`나 `defaults`에 선언되어 있다.
 - 장면 `id`가 겹치지 않고, `next`가 모두 존재하는 장면을 가리킨다.
 - 마지막 장면에 `restart` 선택지가 있다.
+- 사건의 `id`가 겹치지 않고, `chance`와 `if`에서 쓴 이름이 모두 선언되어 있다.
 - 글은 마지막에 조건 없는 기본 글이 있다.
 - 단위(만원, 연)를 지켰다.
 - `sim_engine_test`를 돌려서 **모든 세계가 끝까지 오류 없이** 도는지 확인한다.
