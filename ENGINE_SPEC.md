@@ -9,10 +9,11 @@ Claude Code가 엔진을 고치거나 데이터를 점검할 때 따르는 문�
   - `choose(index)`: 선택 처리
   - `chronicle()`: 연대기 문장 목록 (오래된 순)
   - `yearlyRecords()`: 해마다의 속성 기록 (그래프용)
-- `engine/SimEngine.*`: 진짜 엔진. 시나리오와 스토리 JSON을 읽어 인생을 진행한다.
+  - `atRestart()`: 다음 선택이 인생을 처음부터 다시 시작하는지 (마지막 장면이거나 오류 화면). 화면은 이것으로 선택 기록을 비울지 정한다.
+- `engine/SimEngine.*`: 엔진 본체. 시나리오와 스토리 JSON을 읽어 인생을 진행한다.
 - `engine/Expr.*`: JSON에 적는 수식 계산기.
 - `engine/Worlds.*`: 시나리오 파일의 세계 목록(`listWorlds`).
-- `engine/FakeEngine.*`: 화면 개발용 가짜 엔진 (`story/fake_story.json`). 테스트용으로 남아 있다.
+- `engine/Records.h`: 기록 읽기 도우미(`attr`, `netWorth`, `formatNumber`). 화면·테스트·리포트가 같이 쓴다.
 - 엔진은 입출력을 하지 않는다. `cout`, `cin`, 화면 그리기 코드를 넣지 않는다.
 
 ## 데이터 두 갈래

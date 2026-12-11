@@ -77,12 +77,12 @@ std::vector<YearRecord> Engine::yearlyRecords(); // 해마다의 속성 기록 (
 ## 폴더 구조
 ```
 ├─ CMakeLists.txt
-├─ engine/        # 엔진 (화면 의존 없음): SimEngine, Expr, Worlds, FakeEngine
-├─ story/         # 스토리 JSON (life.json, 화면 개발용 fake_story.json)
+├─ engine/        # 엔진 (화면 의존 없음): SimEngine, Expr, Worlds, Records
+├─ story/         # 스토리 JSON (life.json)
 ├─ scenarios/     # 시나리오 JSON (worlds.json: 세계 수치와 매년 규칙)
-├─ ui/imgui/      # ImGui 화면
+├─ ui/imgui/      # ImGui 화면: App(상태), 화면별 파일(Start/TopBar/Life/Compare), Widgets, Theme, DevTools
 ├─ docs/          # 정책 조사 (policy_research.md)
-└─ tests/         # sim_engine_test, fake_engine_test, balance_report
+└─ tests/         # sim_engine_test, balance_report
 ```
 
 ## 상세 문서

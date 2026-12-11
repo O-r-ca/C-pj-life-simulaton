@@ -1,11 +1,8 @@
-// 수치 균형 리포트: 무작위 선택 경로 N개를 모든 세계에 똑같이 넣고, 세계별 평균을 표로 보여준다.
-// 같은 경로 번호는 모든 세계에서 같은 선택·같은 시드를 쓴다 (차이는 세계 조건 때문).
+// 수치 조율용 리포트. 무작위 선택 경로 N개를 모든 세계에 똑같이 넣고(같은 경로 = 같은 선택·같은 시드)
+// 세계별 요약표와, 한 세계 안의 집안별 요약표를 찍는다.
+// 전체 평균은 일부 집단에만 닿는 정책 효과를 가리므로, 집단으로 나눠 봐야 할 때 집안별 표를 본다.
 //
-// 사용법: balance_report [경로수=400] [가문표에 쓸 세계 키=baseline]
-// 표가 두 개 나온다.
-//   1) 세계별 요약 (사건 발생률 포함)
-//   2) 한 세계 안에서 집안(어려움/평범/넉넉)별 요약
-//      전체 평균·중앙값은 일부 집단에만 닿는 효과를 가리므로, 집단으로 나눠서 봐야 할 때 쓴다.
+//   balance_report [경로 수=400] [집안별 표에 쓸 세계 키=baseline]
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -13,34 +10,32 @@
 #include <string>
 #include <vector>
 
+#include "Records.h"
 #include "SimEngine.h"
 #include "Worlds.h"
 
 namespace {
 
-double at(const std::vector<YearRecord>& recs, int age, const char* key) {
+const YearRecord kEmpty{0, {}};
+
+const YearRecord& recordAt(const std::vector<YearRecord>& recs, int age) {
     for (const auto& r : recs)
-        if (r.age == age) {
-            auto it = r.values.find(key);
-            return it == r.values.end() ? 0 : it->second;
-        }
-    return 0;
+        if (r.age == age) return r;
+    return kEmpty;
+}
+
+double at(const std::vector<YearRecord>& recs, int age, const char* key) {
+    return attr(recordAt(recs, age), key);
 }
 
 double net(const std::vector<YearRecord>& recs, int age) {
-    return at(recs, age, "assets") + at(recs, age, "deposit") + at(recs, age, "house_value") - at(recs, age, "debt");
+    return netWorth(recordAt(recs, age));
 }
 
 double median(std::vector<double> v) {
     if (v.empty()) return 0;
     std::sort(v.begin(), v.end());
     return v[v.size() / 2];
-}
-
-// 마지막 장면("처음부터 다시"만 있음)에 닿았는지
-bool isEnd(SimEngine& e) {
-    EventView v = e.currentEvent();
-    return v.choices.size() == 1 && v.choices[0] == "처음부터 다시";
 }
 
 struct Stat {
@@ -94,7 +89,7 @@ int main(int argc, char** argv) {
     const std::string dir = LIFESIM_DATA_DIR;
     const std::string story = dir + "/story/life.json", scenario = dir + "/scenarios/worlds.json";
 
-    // 경로(선택 번호 목록)를 미리 만든다. 선택지 수보다 큰 번호는 % 로 맞춘다. 인생이 끝나면 멈춘다.
+    // 선택지 수보다 큰 번호는 % 로 맞추고, 인생이 끝나면 멈춘다
     std::vector<std::vector<int>> paths(runs);
     std::mt19937 rng(12345);
     for (auto& p : paths)
@@ -103,7 +98,7 @@ int main(int argc, char** argv) {
     auto play = [&](const std::string& world, int r) {
         SimEngine e(story, scenario, world, static_cast<unsigned>(r));
         for (int pick : paths[r]) {
-            if (isEnd(e)) break;
+            if (e.atRestart()) break;
             int n = static_cast<int>(e.currentEvent().choices.size());
             e.choose(pick % n);
         }
