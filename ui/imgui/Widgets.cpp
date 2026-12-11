@@ -39,12 +39,18 @@ void endPanel() {
     ImGui::PopStyleColor(2);
 }
 
-void label(const char* text) {
-    ImGui::PushFont(fonts.small);
-    ImGui::PushStyleColor(ImGuiCol_Text, TextDim);
-    ImGui::TextUnformatted(text);
+void text(const std::string& s, ImFont* font, ImU32 color, bool wrap) {
+    ImGui::PushFont(font);
+    ImGui::PushStyleColor(ImGuiCol_Text, color);
+    if (wrap) ImGui::PushTextWrapPos(0);
+    ImGui::TextUnformatted(s.c_str());
+    if (wrap) ImGui::PopTextWrapPos();
     ImGui::PopStyleColor();
     ImGui::PopFont();
+}
+
+void label(const std::string& s) {
+    text(s, fonts.small, TextDim);
 }
 
 void statBar(const char* name, const std::string& value, float fraction, ImU32 color) {
@@ -238,18 +244,6 @@ void progressBar(float fraction, float width, float height, ImU32 color) {
     const float f = std::clamp(fraction, 0.0f, 1.0f);
     if (f > 0) dl->AddRectFilled(p, ImVec2(p.x + width * f, p.y + height), color, height * 0.5f);
     ImGui::Dummy(ImVec2(width, height));
-}
-
-std::string formatNumber(double v) {
-    long long n = std::llround(v);
-    const bool neg = n < 0;
-    const std::string digits = std::to_string(neg ? -n : n);
-    std::string out;
-    for (size_t i = 0; i < digits.size(); ++i) {
-        if (i > 0 && (digits.size() - i) % 3 == 0) out += ',';
-        out += digits[i];
-    }
-    return neg ? "-" + out : out;
 }
 
 }  // namespace ui

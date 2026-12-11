@@ -62,7 +62,9 @@ std::vector<YearRecord> Engine::yearlyRecords(); // 해마다의 속성 기록 (
 - 엔진 인터페이스는 화면 모양 때문에 복잡해지지 않게 단순하게 유지한다.
 
 ## 현재 상태와 일정
-진짜 엔진(`SimEngine`: 수식 기반 규칙, 시드 고정 난수), 스토리 14장면, 세계 8개, ImGui 3개 화면, 테스트와 밸런스 리포트까지 있다. 세계 수치는 아직 임시값이다.
+진짜 엔진(`SimEngine`: 수식 기반 규칙, 시드 고정 난수, 해마다 확률 사건), 선택 장면 12개와 확률 사건 6개, 세계 10개(정책 세계와 시대 상황 세계), ImGui 3개 화면, 테스트와 밸런스 리포트까지 있다. 세계 수치는 아직 임시값이다.
+
+게임 구조: 첫 장면에서 집안(어려움/평범/넉넉)이 정해지고, 선택 장면과 해마다 확률로 터지는 사건(연애, 승진, 병치레, 감염병, 경제 위기, 부모 간병)이 번갈아 인생을 만든다. 사건 확률은 집안과 세계 수치로 달라진다.
 
 최종 제출 12/14.
 - 12/1~3: 엔진을 확정 JSON 형식으로 전환, 정책 사전 작성
@@ -75,12 +77,12 @@ std::vector<YearRecord> Engine::yearlyRecords(); // 해마다의 속성 기록 (
 ## 폴더 구조
 ```
 ├─ CMakeLists.txt
-├─ engine/        # 엔진 (화면 의존 없음): SimEngine, Expr, Worlds, FakeEngine
-├─ story/         # 스토리 JSON (life.json, 화면 개발용 fake_story.json)
+├─ engine/        # 엔진 (화면 의존 없음): SimEngine, Expr, Worlds, Records
+├─ story/         # 스토리 JSON (life.json)
 ├─ scenarios/     # 시나리오 JSON (worlds.json: 세계 수치와 매년 규칙)
-├─ ui/imgui/      # ImGui 화면
+├─ ui/imgui/      # ImGui 화면: App(상태), 화면별 파일(Start/TopBar/Life/Compare), Widgets, Theme, DevTools
 ├─ docs/          # 정책 조사 (policy_research.md)
-└─ tests/         # sim_engine_test, fake_engine_test, balance_report
+└─ tests/         # sim_engine_test, balance_report
 ```
 
 ## 상세 문서
