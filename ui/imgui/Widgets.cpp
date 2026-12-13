@@ -1,4 +1,4 @@
-#define IMGUI_DEFINE_MATH_OPERATORS
+﻿#define IMGUI_DEFINE_MATH_OPERATORS
 #include "Widgets.h"
 
 #include <algorithm>
@@ -10,10 +10,10 @@ namespace ui {
 
 using namespace theme;
 
-void beginCard(const char* id, float width) {
+void beginCard(const char* id, float width, ImVec2 padding) {
     ImGui::PushStyleColor(ImGuiCol_ChildBg, Card);
     ImGui::PushStyleColor(ImGuiCol_Border, Border);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18, 16));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, padding);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10, 8));
     ImGui::BeginChild(id, ImVec2(width, 0),
                       ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY |
@@ -89,30 +89,9 @@ void keyValue(const char* key, const std::string& value) {
     ImGui::Dummy(ImVec2(ImGui::GetContentRegionAvail().x, fonts.body->FontSize));
 }
 
-void agePill(const std::string& text, bool active) {
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    ImGui::PushFont(fonts.bold);
-    const ImVec2 ts = ImGui::CalcTextSize(text.c_str());
-    const ImVec2 p = ImGui::GetCursorScreenPos();
-    const float w = ImGui::GetContentRegionAvail().x;
-    const float h = ts.y + 8;
-    const float padX = 14;
-    const ImVec2 a(p.x + (w - ts.x) * 0.5f - padX, p.y);
-    const ImVec2 b(a.x + ts.x + padX * 2, p.y + h);
-    const float cy = p.y + h * 0.5f;
-
-    dl->AddLine(ImVec2(p.x, cy), ImVec2(a.x - 10, cy), Border);
-    dl->AddLine(ImVec2(b.x + 10, cy), ImVec2(p.x + w, cy), Border);
-    if (active) {
-        dl->AddRectFilled(a, b, Gold, h * 0.5f);
-        dl->AddText(ImVec2(a.x + padX, p.y + 4), Bg, text.c_str());
-    } else {
-        dl->AddRectFilled(a, b, Card, h * 0.5f);
-        dl->AddRect(a, b, Border, h * 0.5f);
-        dl->AddText(ImVec2(a.x + padX, p.y + 4), Gold, text.c_str());
-    }
-    ImGui::PopFont();
-    ImGui::Dummy(ImVec2(w, h));
+void ageLabel(const std::string& text, bool active) {
+    ImGui::Dummy(ImVec2(0, 6));
+    ui::text(text, fonts.bold, active ? Accent : TextDim);
 }
 
 void narrative(const std::string& text, ImFont* font, ImU32 textColor, ImU32 barColor, float wrapWidth) {
@@ -122,7 +101,7 @@ void narrative(const std::string& text, ImFont* font, ImU32 textColor, ImU32 bar
 
     ImGui::PushFont(font);
     ImGui::PushStyleColor(ImGuiCol_Text, textColor);
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, font->FontSize * 0.35f));  // 줄(문단) 간격
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, font->FontSize * 0.35f));
     ImGui::PushTextWrapPos(startX + wrapWidth);
     size_t pos = 0;
     while (pos <= text.size()) {
@@ -141,7 +120,7 @@ void narrative(const std::string& text, ImFont* font, ImU32 textColor, ImU32 bar
     ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(start.x, start.y - 2), ImVec2(start.x + 3, endY + 2), barColor);
 }
 
-bool choiceButton(const char* id, const std::string& text, float width) {
+bool choiceButton(const char* id, int number, const std::string& text, float width) {
     ImGui::PushFont(fonts.body);
     const float wrap = width - 56;
     const ImVec2 ts = ImGui::CalcTextSize(text.c_str(), nullptr, false, wrap);
@@ -155,16 +134,21 @@ bool choiceButton(const char* id, const std::string& text, float width) {
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ImVec2 q(p.x + width, p.y + h);
     dl->AddRectFilled(p, q, held ? Border : (hovered ? CardHover : Card), 9);
-    dl->AddRect(p, q, hovered ? Gold : Border, 9, 0, hovered ? 1.5f : 1.0f);
-    dl->AddText(ImVec2(p.x + 20, p.y + (h - fonts.body->FontSize) * 0.5f), Gold, u8"›");
-    dl->AddText(fonts.body, fonts.body->FontSize, ImVec2(p.x + 40, p.y + (h - ts.y) * 0.5f),
-                hovered ? Text : rgb(210, 206, 196), text.c_str(), nullptr, wrap);
+    dl->AddRect(p, q, hovered ? Accent : Border, 9, 0, hovered ? 1.5f : 1.0f);
+    if (number > 0) {
+        const std::string num = std::to_string(number);
+        dl->AddText(fonts.bold, fonts.bold->FontSize, ImVec2(p.x + 20, p.y + (h - fonts.bold->FontSize) * 0.5f), Accent,
+                    num.c_str());
+    }
+    const float textX = number > 0 ? 40.0f : 20.0f;
+    dl->AddText(fonts.body, fonts.body->FontSize, ImVec2(p.x + textX, p.y + (h - ts.y) * 0.5f),
+                hovered ? Text : rgb(55, 60, 70), text.c_str(), nullptr, wrap);
     ImGui::PopFont();
     if (hovered) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     return pressed;
 }
 
-bool goldButton(const char* text, ImVec2 size) {
+bool accentButton(const char* text, ImVec2 size) {
     ImGui::PushFont(fonts.bold);
     const ImVec2 ts = ImGui::CalcTextSize(text);
     if (size.x <= 0) size.x = ts.x + 48;
@@ -173,8 +157,8 @@ bool goldButton(const char* text, ImVec2 size) {
     const bool pressed = ImGui::InvisibleButton(text, size);
     const bool hovered = ImGui::IsItemHovered();
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddRectFilled(p, p + size, hovered ? GoldHover : Gold, 9);
-    dl->AddText(ImVec2(p.x + (size.x - ts.x) * 0.5f, p.y + (size.y - ts.y) * 0.5f), rgb(28, 22, 10), text);
+    dl->AddRectFilled(p, p + size, hovered ? AccentHover : Accent, 9);
+    dl->AddText(ImVec2(p.x + (size.x - ts.x) * 0.5f, p.y + (size.y - ts.y) * 0.5f), rgb(255, 255, 255), text);
     ImGui::PopFont();
     if (hovered) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     return pressed;
@@ -189,7 +173,7 @@ bool ghostButton(const char* text) {
     const bool hovered = ImGui::IsItemHovered();
     ImDrawList* dl = ImGui::GetWindowDrawList();
     dl->AddRectFilled(p, p + size, hovered ? CardHover : Card, 7);
-    dl->AddRect(p, p + size, hovered ? Gold : Border, 7);
+    dl->AddRect(p, p + size, hovered ? Accent : Border, 7);
     dl->AddText(ImVec2(p.x + 14, p.y + (size.y - ts.y) * 0.5f), hovered ? Text : TextDim, text);
     ImGui::PopFont();
     if (hovered) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
@@ -209,7 +193,6 @@ bool segmented(const char* id, const char* const* labels, int count, int* curren
     ImGui::PushFont(fonts.small);
     bool changed = false;
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    // SameLine은 줄의 처음 높이로 되돌아가므로, 위치를 직접 정해서 높이를 맞춘다
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     float x = origin.x;
     for (int i = 0; i < count; ++i) {
@@ -227,9 +210,9 @@ bool segmented(const char* id, const char* const* labels, int count, int* curren
         const bool hovered = ImGui::IsItemHovered();
         ImGui::PopID();
         const bool on = *current == i;
-        dl->AddRectFilled(p, p + size, on ? Gold : (hovered ? CardHover : Card), 7);
+        dl->AddRectFilled(p, p + size, on ? Accent : (hovered ? CardHover : Card), 7);
         if (!on) dl->AddRect(p, p + size, Border, 7);
-        dl->AddText(ImVec2(p.x + 14, p.y + (size.y - ts.y) * 0.5f), on ? rgb(28, 22, 10) : TextDim, labels[i]);
+        dl->AddText(ImVec2(p.x + 14, p.y + (size.y - ts.y) * 0.5f), on ? rgb(255, 255, 255) : TextDim, labels[i]);
         if (hovered) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     }
     ImGui::PopFont();
@@ -246,4 +229,4 @@ void progressBar(float fraction, float width, float height, ImU32 color) {
     ImGui::Dummy(ImVec2(width, height));
 }
 
-}  // namespace ui
+}

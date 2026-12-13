@@ -1,4 +1,5 @@
-#include <algorithm>
+﻿#include <algorithm>
+#include <cmath>
 #include <iterator>
 #include <string>
 #include <vector>
@@ -15,50 +16,66 @@ using namespace theme;
 
 namespace {
 
-struct Metric {
-    const char* label;
-    const char* unit;
-    double (*value)(const YearRecord&);
-};
+const int kMetricCount = 6;
+const char* kMetricLabel[kMetricCount] = {"순자산", "모아둔 돈", "대출", "연봉", "연금", "건강"};
+const char* kMetricUnit[kMetricCount] = {"만원", "만원", "만원", "만원", "만원", "점"};
 
-const Metric kMetrics[] = {
-    {"순자산", "만원", netWorth},
-    {"모아둔 돈", "만원", [](const YearRecord& r) { return attr(r, "assets"); }},
-    {"대출", "만원", [](const YearRecord& r) { return attr(r, "debt"); }},
-    {"연봉", "만원", [](const YearRecord& r) { return attr(r, "income"); }},
-    {"연금", "만원", [](const YearRecord& r) { return attr(r, "pension"); }},
-    {"건강", "점", [](const YearRecord& r) { return attr(r, "health"); }},
-};
-const int kMetricCount = static_cast<int>(std::size(kMetrics));
+double metricValue(int metric, const YearRecord& r) {
+    switch (metric) {
+    case 0: return netWorth(r);
+    case 1: return attr(r, "assets");
+    case 2: return attr(r, "debt");
+    case 3: return attr(r, "income");
+    case 4: return attr(r, "pension");
+    default: return attr(r, "health");
+    }
+}
 
 int panelVersion[2] = {-1, -1};
 
 void drawPlot(App& app) {
-    const Metric& m = kMetrics[app.metric];
+
+    // AutoFit 쓰면 점 하나일 때 18.95세 같은 눈금이 나와서 직접 정함
+    std::vector<double> xs[2], ys[2];
+    double lo = 0, hi = 0;
+    bool first = true;
+    for (World& w : app.slots) {
+        for (const YearRecord& r : w.engine->yearlyRecords()) {
+            const double v = metricValue(app.metric, r);
+            xs[w.slot].push_back(r.age);
+            ys[w.slot].push_back(v);
+            lo = first ? v : std::min(lo, v);
+            hi = first ? v : std::max(hi, v);
+            first = false;
+        }
+    }
+    const double margin = std::max((hi - lo) * 0.1, std::max(1.0, std::abs(hi) * 0.1));
+    lo -= margin;
+    hi += margin;
+
     if (!ImPlot::BeginPlot("##compare", ImVec2(-1, 210), ImPlotFlags_NoMenus | ImPlotFlags_NoBoxSelect)) return;
-    ImPlot::SetupAxes("나이", m.unit, ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
+    ImPlot::SetupAxes("나이", kMetricUnit[app.metric]);
+    ImPlot::SetupAxisLimits(ImAxis_X1, kStartAge - 0.5, kEndAge + 0.5, ImPlotCond_Always);  
+    const double ageTicks[] = {20, 25, 30, 35, 40, 45, 50};
+    ImPlot::SetupAxisTicks(ImAxis_X1, ageTicks, static_cast<int>(std::size(ageTicks)));
+    ImPlot::SetupAxisLimits(ImAxis_Y1, lo, hi, ImPlotCond_Always);
+    ImPlot::SetupAxisFormat(ImAxis_Y1, "%.0f");
     ImPlot::SetupLegend(ImPlotLocation_NorthWest, ImPlotLegendFlags_Outside | ImPlotLegendFlags_Horizontal);
     for (World& w : app.slots) {
-        std::vector<double> xs, ys;
-        for (const YearRecord& r : w.engine->yearlyRecords()) {
-            xs.push_back(r.age);
-            ys.push_back(m.value(r));
-        }
         const ImVec4 color = ImGui::ColorConvertU32ToFloat4(kSlotColor[w.slot]);
         ImPlot::SetNextLineStyle(color, 2.5f);
         ImPlot::SetNextMarkerStyle(ImPlotMarker_Circle, 3.5f, color, 0, color);
-        // 두 칸이 같은 세계여도 범례가 합쳐지지 않게 칸 번호를 id로 붙인다
+        
         const std::string label = app.title(w) + "##" + std::to_string(w.slot);
-        ImPlot::PlotLine(label.c_str(), xs.data(), ys.data(), static_cast<int>(xs.size()));
+        ImPlot::PlotLine(label.c_str(), xs[w.slot].data(), ys[w.slot].data(), static_cast<int>(xs[w.slot].size()));
     }
     ImPlot::EndPlot();
 }
 
-// 같은 자리의 줄이 다른 세계와 다르면 진하게, 같으면 흐리게
 void drawTimeline(World& w, const std::vector<std::string>& other) {
     const std::vector<std::string> lines = w.engine->chronicle();
     const float width = ImGui::GetContentRegionAvail().x;
-    if (lines.empty()) ui::label("아직 기록이 없다.");
+    if (lines.empty()) ui::label("아직 기록 없음.");
 
     int lastAge = -1;
     for (size_t i = 0; i < lines.size(); ++i) {
@@ -66,7 +83,7 @@ void drawTimeline(World& w, const std::vector<std::string>& other) {
         std::string text = lines[i];
         splitAge(lines[i], age, text);
         if (age != lastAge) {
-            ui::agePill(std::to_string(age) + "세", false);
+            ui::ageLabel(std::to_string(age) + "세", false);
             lastAge = age;
         }
         const bool differs = i >= other.size() || other[i] != lines[i];
@@ -91,8 +108,8 @@ void drawWorldPanel(App& app, int slot, const std::vector<std::string>& otherChr
     ui::text(app.desc(w).desc, fonts.small, TextFaint, true);
 
     const YearRecord r = latest(*w.engine);
-    ui::label("순자산 " + money(netWorth(r)) + " · 대출 " + money(attr(r, "debt")) + " · 아이 " +
-              formatNumber(attr(r, "children")) + "명 · 건강 " + formatNumber(attr(r, "health")));
+    ui::label("순자산 " + money(netWorth(r)) + ", 대출 " + money(attr(r, "debt")) + ", 아이 " +
+              formatNumber(attr(r, "children")) + "명, 건강 " + formatNumber(attr(r, "health")));
     ImGui::Separator();
 
     ImGui::BeginChild("timeline", ImVec2(0, 0));
@@ -105,21 +122,19 @@ void drawWorldPanel(App& app, int slot, const std::vector<std::string>& otherChr
     ui::endPanel();
 }
 
-}  // namespace
+}
 
 void drawCompareScreen(App& app) {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(28, 22));
     ImGui::BeginChild("compare", ImVec2(0, 0), ImGuiChildFlags_AlwaysUseWindowPadding);
 
     ui::text("같은 선택, 다른 세계", fonts.title, Text);
-    ui::text(app.name + "의 선택을 두 세계에 똑같이 넣었다. 시드 " + std::to_string(app.seed) +
-                 ", 운도 같다. 달라진 것은 세계의 조건뿐이다. 색이 진한 줄이 두 세계에서 갈라진 부분이다.",
+    ui::text(app.name + "의 선택을 두 세계에 똑같이 넣고 같은 시드(" + std::to_string(app.seed) +
+                 ")로 돌림. 진하게 보이는 줄이 두 세계에서 달라진 부분.",
              fonts.body, TextDim, true);
     ImGui::Dummy(ImVec2(0, 4));
 
-    const char* labels[kMetricCount];
-    for (int i = 0; i < kMetricCount; ++i) labels[i] = kMetrics[i].label;
-    ui::segmented("metric", labels, kMetricCount, &app.metric);
+    ui::segmented("metric", kMetricLabel, kMetricCount, &app.metric);
 
     ui::beginCard("plot");
     drawPlot(app);

@@ -1,4 +1,4 @@
-#include <algorithm>
+﻿#include <algorithm>
 #include <string>
 
 #include "App.h"
@@ -7,11 +7,6 @@
 #include "Widgets.h"
 
 using namespace theme;
-
-namespace {
-const int kStartAge = 19;
-const int kEndAge = 50;
-}  // namespace
 
 void drawTopBar(App& app) {
     const float barH = 76;
@@ -33,9 +28,8 @@ void drawTopBar(App& app) {
     ImGui::SameLine(0, 28);
     const float barW = std::max(60.0f, ImGui::GetContentRegionAvail().x - rightW - 36);
     ImGui::SetCursorPosY(barH * 0.5f - 2);
-    ui::progressBar(float(age - kStartAge) / float(kEndAge - kStartAge), barW, 5, Gold);
+    ui::progressBar(float(age - kStartAge) / float(kEndAge - kStartAge), barW, 5, Accent);
 
-    // SameLine은 줄의 처음 높이로 돌아가므로 오른쪽 버튼은 화면 좌표로 놓는다
     const float controlsY = ImGui::GetWindowPos().y + barH * 0.5f - 18;
     ImGui::SameLine();
     ImGui::SetCursorScreenPos(ImVec2(ImGui::GetItemRectMax().x + 36, controlsY));
@@ -51,5 +45,5 @@ void drawTopBar(App& app) {
 
     const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
     ImGui::GetWindowDrawList()->AddLine(ImVec2(a.x, b.y), ImVec2(b.x, b.y), Border);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - ImGui::GetStyle().ItemSpacing.y);  // 아래 화면과 붙인다
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - ImGui::GetStyle().ItemSpacing.y);
 }

@@ -1,4 +1,4 @@
-#include "App.h"
+﻿#include "App.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -36,7 +36,6 @@ void App::choose(int index) {
     ++version;
 }
 
-// 같은 스토리, 같은 시드, 같은 선택. 세계 키만 바꿔서 처음부터 다시 돌린다.
 void App::setWorld(int slot, int index) {
     World& w = slots[slot];
     w.slot = slot;
@@ -47,7 +46,7 @@ void App::setWorld(int slot, int index) {
 }
 
 std::string App::title(const World& w) const {
-    return std::string(kSlotName[w.slot]) + " · " + desc(w).name;
+    return std::string(kSlotName[w.slot]) + " (" + desc(w).name + ")";
 }
 
 YearRecord latest(Engine& e) {
