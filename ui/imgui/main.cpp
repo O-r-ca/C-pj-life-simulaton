@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
     ImPlot::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
-    theme::loadFonts(io, readFile(storyPath()) + readFile(scenarioPath()));  // 스토리에 나오는 글자도 폰트에 넣는다
+    theme::loadFonts(io, readFile(storyPath()) + readFile(scenarioPath()));
     theme::apply();
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 130");
@@ -95,7 +95,6 @@ int main(int argc, char** argv) {
         glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
-        // 레이아웃과 자동 스크롤이 자리 잡을 때까지 몇 프레임 기다렸다가 찍는다
         if (!dev.shot.empty() && ++frame == 5) {
             saveFramebufferBmp(dev.shot, w, h);
             glfwSetWindowShouldClose(window, 1);
