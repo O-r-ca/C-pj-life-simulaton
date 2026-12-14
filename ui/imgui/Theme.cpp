@@ -27,8 +27,6 @@ ImVec4 v4(ImU32 c) { return ImGui::ColorConvertU32ToFloat4(c); }
 }  // namespace
 
 void loadFonts(ImGuiIO& io, const std::string& extraText) {
-    // 한글 전체(11,172자)를 크기별로 다 넣으면 텍스처가 너무 커서,
-    // 자주 쓰는 2350자 + 스토리에 실제로 나오는 글자만 넣는다.
     static ImVector<ImWchar> textRanges;
     static ImVector<ImWchar> digitRanges;
     {
@@ -57,7 +55,7 @@ void loadFonts(ImGuiIO& io, const std::string& extraText) {
     if (!fileExists(boldPath)) boldPath = regular;
     if (!fileExists(serifPath)) serifPath = regular;
 
-    fonts.body = io.Fonts->AddFontFromFileTTF(regular, 18.0f, nullptr, textRanges.Data);  // 첫 폰트 = 기본
+    fonts.body = io.Fonts->AddFontFromFileTTF(regular, 18.0f, nullptr, textRanges.Data); 
     fonts.small = io.Fonts->AddFontFromFileTTF(regular, 15.0f, nullptr, textRanges.Data);
     fonts.bold = io.Fonts->AddFontFromFileTTF(boldPath, 18.0f, nullptr, textRanges.Data);
     fonts.title = io.Fonts->AddFontFromFileTTF(boldPath, 26.0f, nullptr, textRanges.Data);
@@ -124,4 +122,4 @@ void apply() {
     p.Colors[ImPlotCol_AxisBgActive] = v4(rgb(38, 44, 58, 120));
 }
 
-}  // namespace theme
+}
