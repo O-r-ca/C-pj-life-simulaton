@@ -11,13 +11,13 @@ void beginPanel(const char* id, ImVec2 size, ImU32 bg);
 void endPanel();
 
 void text(const std::string& s, ImFont* font, ImU32 color, bool wrap = false);
-void label(const std::string& s);  // 작은 회색 글씨
+void label(const std::string& s);
 
 void statBar(const char* name, const std::string& value, float fraction, ImU32 color);
 void keyValue(const char* key, const std::string& value);
 void progressBar(float fraction, float width, float height, ImU32 color);
 
-void agePill(const std::string& text, bool active);  // ──( 29세 )──
+void agePill(const std::string& text, bool active);
 void narrative(const std::string& text, ImFont* font, ImU32 textColor, ImU32 barColor, float wrapWidth);
 
 bool choiceButton(const char* id, const std::string& text, float width);
