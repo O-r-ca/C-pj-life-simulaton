@@ -3,10 +3,8 @@
 
 #include <string>
 
-// 색과 폰트. 화면 모양은 여기서만 바꾼다.
 namespace theme {
 
-// 팔레트: 남색 바탕 + 금색 포인트
 inline ImU32 rgb(int r, int g, int b, int a = 255) { return IM_COL32(r, g, b, a); }
 
 inline const ImU32 Bg         = IM_COL32(13, 16, 23, 255);
@@ -27,17 +25,16 @@ inline const ImU32 Teal       = IM_COL32(95, 181, 176, 255);
 inline const ImU32 Coral      = IM_COL32(224, 123, 106, 255);
 
 struct Fonts {
-    ImFont* body = nullptr;   // 맑은 고딕 18
-    ImFont* small = nullptr;  // 맑은 고딕 15 (라벨)
-    ImFont* bold = nullptr;   // 맑은 고딕 굵게 18
-    ImFont* title = nullptr;  // 맑은 고딕 굵게 26
-    ImFont* serif = nullptr;  // 바탕 20 (이야기 본문)
-    ImFont* big = nullptr;    // 맑은 고딕 굵게 46 (나이 숫자 전용)
+    ImFont* body = nullptr;   
+    ImFont* small = nullptr;  
+    ImFont* bold = nullptr; 
+    ImFont* title = nullptr;  
+    ImFont* serif = nullptr;  
+    ImFont* big = nullptr;    
 };
 extern Fonts fonts;
 
-// extraText: 기본 한글 2350자 외에 꼭 넣을 글자 (스토리 JSON 내용 등)
 void loadFonts(ImGuiIO& io, const std::string& extraText);
-void apply();  // ImGui + ImPlot 스타일
+void apply();  
 
 }  // namespace theme
