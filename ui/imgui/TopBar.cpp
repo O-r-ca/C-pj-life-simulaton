@@ -35,7 +35,6 @@ void drawTopBar(App& app) {
     ImGui::SetCursorPosY(barH * 0.5f - 2);
     ui::progressBar(float(age - kStartAge) / float(kEndAge - kStartAge), barW, 5, Gold);
 
-    // SameLine은 줄의 처음 높이로 돌아가므로 오른쪽 버튼은 화면 좌표로 놓는다
     const float controlsY = ImGui::GetWindowPos().y + barH * 0.5f - 18;
     ImGui::SameLine();
     ImGui::SetCursorScreenPos(ImVec2(ImGui::GetItemRectMax().x + 36, controlsY));
