@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "Expr.h"
+#include "Records.h"
 #include "SimEngine.h"
 #include "Worlds.h"
 
@@ -274,9 +275,18 @@ void testEventMechanism() {
 
 }
 
+void testMoney() {
+    check(formatMoney(9500) == "9,500만원", "1억 미만 금액");
+    check(formatMoney(9999.6) == "1억원", "반올림해서 1억이 되는 금액");
+    check(formatMoney(70558) == "7억 558만원", "1억 넘는 금액");
+    check(formatMoney(-14249) == "-1억 4,249만원", "음수 금액");
+    check(formatMoney(0) == "0만원", "0원");
+}
+
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     testExpressions();
+    testMoney();
     testStory();
     testWorldComparison();
     testFamilyAndCrisis();

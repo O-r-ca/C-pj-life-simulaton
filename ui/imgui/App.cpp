@@ -55,7 +55,7 @@ YearRecord latest(Engine& e) {
 }
 
 std::string money(double v) {
-    return formatNumber(v) + "만원";
+    return formatMoney(v);
 }
 
 bool splitAge(const std::string& line, int& age, std::string& text) {

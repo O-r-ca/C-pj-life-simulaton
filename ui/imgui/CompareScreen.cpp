@@ -53,13 +53,24 @@ void drawPlot(App& app) {
     lo -= margin;
     hi += margin;
 
+    // 금액이 크면 세로축을 억원 단위로
+    const char* unit = kMetricUnit[app.metric];
+    const bool useEok = std::string(unit) == "만원" && hi >= 20000;
+    if (useEok) {
+        unit = "억원";
+        lo /= 10000;
+        hi /= 10000;
+        for (int s = 0; s < 2; ++s)
+            for (size_t i = 0; i < ys[s].size(); ++i) ys[s][i] /= 10000;
+    }
+
     if (!ImPlot::BeginPlot("##compare", ImVec2(-1, 210), ImPlotFlags_NoMenus | ImPlotFlags_NoBoxSelect)) return;
-    ImPlot::SetupAxes("나이", kMetricUnit[app.metric]);
+    ImPlot::SetupAxes("나이", unit);
     ImPlot::SetupAxisLimits(ImAxis_X1, kStartAge - 0.5, kEndAge + 0.5, ImPlotCond_Always);  
     const double ageTicks[] = {20, 25, 30, 35, 40, 45, 50};
     ImPlot::SetupAxisTicks(ImAxis_X1, ageTicks, static_cast<int>(std::size(ageTicks)));
     ImPlot::SetupAxisLimits(ImAxis_Y1, lo, hi, ImPlotCond_Always);
-    ImPlot::SetupAxisFormat(ImAxis_Y1, "%.0f");
+    ImPlot::SetupAxisFormat(ImAxis_Y1, useEok ? "%g" : "%.0f");
     ImPlot::SetupLegend(ImPlotLocation_NorthWest, ImPlotLegendFlags_Outside | ImPlotLegendFlags_Horizontal);
     for (World& w : app.slots) {
         const ImVec4 color = ImGui::ColorConvertU32ToFloat4(kSlotColor[w.slot]);

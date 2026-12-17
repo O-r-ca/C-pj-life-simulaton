@@ -239,8 +239,16 @@ std::string SimEngine::interpolate(const std::string& tmpl) const {
         const size_t close = tmpl.find('}', open);
         if (close == std::string::npos) break;
         out += tmpl.substr(pos, open - pos);
-        out += formatNumber(eval(tmpl.substr(open + 1, close - open - 1)));
+        const double value = eval(tmpl.substr(open + 1, close - open - 1));
         pos = close + 1;
+        // 뒤에 "만원"이 붙어 있으면 억 단위로 바꿔서 보여줌
+        const std::string unit = "만원";
+        if (tmpl.compare(pos, unit.size(), unit) == 0) {
+            out += formatMoney(value);
+            pos += unit.size();
+        } else {
+            out += formatNumber(value);
+        }
     }
     out += tmpl.substr(pos);
     return out;

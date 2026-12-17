@@ -16,7 +16,7 @@ engine/Engine.h : 화면이 보는 인터페이스. 화면은 이것만 앎
 engine/SimEngine : 엔진 본체. 시나리오, 스토리 JSON 읽어서 인생 진행
 engine/Expr      : JSON에 쓰는 수식 계산기
 engine/Worlds    : 시나리오 파일의 세계 목록 (listWorlds)
-engine/Records.h : 기록 읽는 함수 (attr, netWorth, formatNumber). 화면, 테스트, 리포트가 같이 씀
+engine/Records.h : 기록 읽는 함수 (attr, netWorth, formatNumber, formatMoney). 화면, 테스트, 리포트가 같이 씀
 
 엔진은 입출력 안 함. cout, cin, 화면 그리는 코드 넣지 않기
 
@@ -76,6 +76,7 @@ events 배열 순서대로 판정. 앞 사건 결과가 뒤 사건 조건, 확�
 글 보여주기
 text가 목록이면 조건이 참인 첫 글을 씀. 맞는 게 없으면 빈 글 -> 마지막에 조건 없는 글 두기
 글 안의 {수식}은 반올림하고 천 단위 쉼표 붙여서 보여줌 (예: 31,927)
+{수식} 바로 뒤에 만원이 붙어 있으면 억 단위로 바꿔서 보여줌 (예: 70,558만원 -> 7억 558만원)
 
 
 [난수와 세계 비교]

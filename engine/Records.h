@@ -24,3 +24,15 @@ inline std::string formatNumber(double v) {
     }
     return out;
 }
+
+// 만원 단위 금액 -> "7억 558만원"
+inline std::string formatMoney(double v) {
+    const long long n = std::llround(v);
+    const long long a = n < 0 ? -n : n;
+    const long long eok = a / 10000;
+    const long long man = a % 10000;
+    const std::string sign = n < 0 ? "-" : "";
+    if (eok == 0) return sign + formatNumber(man) + "만원";
+    if (man == 0) return sign + formatNumber(eok) + "억원";
+    return sign + formatNumber(eok) + "억 " + formatNumber(man) + "만원";
+}

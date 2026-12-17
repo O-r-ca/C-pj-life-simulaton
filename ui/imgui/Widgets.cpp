@@ -58,7 +58,7 @@ void statBar(const char* name, const std::string& value, float fraction, ImU32 c
     const ImVec2 p = ImGui::GetCursorScreenPos();
     const float width = ImGui::GetContentRegionAvail().x;
     const float lineH = fonts.bold->FontSize;
-    const float nameW = 48, valueW = 92;
+    const float nameW = 48, valueW = 128;
     const float barW = std::max(20.0f, width - nameW - valueW - 12);
 
     ImGui::PushFont(fonts.small);
