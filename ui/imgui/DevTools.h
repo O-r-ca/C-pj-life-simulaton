@@ -2,7 +2,6 @@
 #include <string>
 #include <vector>
 
-// 개발용
 struct DevArgs {
     bool any = false;
     std::string name = "Test";

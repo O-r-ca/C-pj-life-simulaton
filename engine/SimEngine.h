@@ -9,8 +9,6 @@
 #include "Agent.h"
 #include "Engine.h"
 
-// 세계 비교 때문에 난수 뽑는 횟수는 항상 같아야 함
-// (선택 1번에 1개, 사건 하나당 매년 2개)
 class SimEngine : public Engine {
 public:
     SimEngine(std::string storyPath, std::string scenarioPath, std::string worldKey, unsigned seed);
@@ -22,7 +20,7 @@ public:
     bool atRestart() override;
 
 private:
-    typedef std::vector<std::pair<std::string, std::string>> Assignments;  // (속성, 수식)
+    typedef std::vector<std::pair<std::string, std::string>> Assignments;
 
     struct Outcome {
         std::string weight;
@@ -59,7 +57,7 @@ private:
 
     double eval(const std::string& expr) const;
     std::string interpolate(const std::string& tmpl) const;
-    void apply(const Assignments& set);  // 옛 값으로 다 계산하고 한번에 대입
+    void apply(const Assignments& set);
     void addLog(int age, const std::string& tmpl);
     const Outcome* pickOutcome(const std::vector<Outcome>& outs, double roll) const;
 

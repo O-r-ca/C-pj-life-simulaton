@@ -11,7 +11,6 @@ using namespace theme;
 
 namespace {
 
-// 막대 꽉 차는 기준
 const double kCashFull = 50000;
 const double kHouseFull = 150000;
 const double kDepositFull = 80000;

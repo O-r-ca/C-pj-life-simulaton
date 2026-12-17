@@ -35,7 +35,6 @@ int panelVersion[2] = {-1, -1};
 
 void drawPlot(App& app) {
 
-    // AutoFit 쓰면 점 하나일 때 18.95세 같은 눈금이 나와서 직접 정함
     std::vector<double> xs[2], ys[2];
     double lo = 0, hi = 0;
     bool first = true;
@@ -53,7 +52,6 @@ void drawPlot(App& app) {
     lo -= margin;
     hi += margin;
 
-    // 금액이 크면 세로축을 억원 단위로
     const char* unit = kMetricUnit[app.metric];
     const bool useEok = std::string(unit) == "만원" && hi >= 20000;
     if (useEok) {

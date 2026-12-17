@@ -28,7 +28,6 @@ std::string exprOf(const json& v) {
     return v.is_string() ? v.get<std::string>() : v.dump();
 }
 
-// 표준 분포는 컴파일러마다 결과가 달라서 직접 만듦
 double unit(std::mt19937& rng) {
     return static_cast<double>(rng() >> 8) / 16777216.0;
 }
@@ -67,7 +66,6 @@ void SimEngine::load() {
 void SimEngine::loadScenario() {
     const json sc = readJson(scenarioPath_);
 
-    // value()가 임시 객체라 변수에 담아 둠
     const json defaults = sc.value("defaults", json::object());
     const json yearly = sc.value("yearly", json::object());
     json worldParams;
@@ -199,7 +197,7 @@ void SimEngine::choose(int index) {
             return;
         }
 
-        const double roll = unit(choiceRng_);  // 결과 개수 상관없이 1개만
+        const double roll = unit(choiceRng_);
         if (const Outcome* o = pickOutcome(c.outcomes, roll)) {
             const int age = static_cast<int>(agent_.get("age"));
             apply(o->set);
@@ -241,7 +239,6 @@ std::string SimEngine::interpolate(const std::string& tmpl) const {
         out += tmpl.substr(pos, open - pos);
         const double value = eval(tmpl.substr(open + 1, close - open - 1));
         pos = close + 1;
-        // 뒤에 "만원"이 붙어 있으면 억 단위로 바꿔서 보여줌
         const std::string unit = "만원";
         if (tmpl.compare(pos, unit.size(), unit) == 0) {
             out += formatMoney(value);
@@ -279,7 +276,7 @@ auto SimEngine::pickOutcome(const std::vector<Outcome>& outs, double roll) const
         if (target < weights[i]) return &outs[i];
         target -= weights[i];
     }
-    return &outs.back();  // 부동소수 오차 대비
+    return &outs.back();
 }
 
 void SimEngine::advanceTo(int age) {

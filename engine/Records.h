@@ -9,7 +9,6 @@ inline double attr(const YearRecord& r, const char* name) {
     return it == r.values.end() ? 0.0 : it->second;
 }
 
-// 현금 + 보증금 + 집 - 대출
 inline double netWorth(const YearRecord& r) {
     return attr(r, "assets") + attr(r, "deposit") + attr(r, "house_value") - attr(r, "debt");
 }
@@ -25,7 +24,6 @@ inline std::string formatNumber(double v) {
     return out;
 }
 
-// 만원 단위 금액 -> "7억 558만원"
 inline std::string formatMoney(double v) {
     const long long n = std::llround(v);
     const long long a = n < 0 ? -n : n;

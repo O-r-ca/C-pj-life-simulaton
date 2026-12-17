@@ -1,6 +1,4 @@
-﻿// 밸런스 확인용. 무작위 경로를 모든 세계에 똑같이 넣고 비교
-// balance_report [경로 수=400] [세계 키=baseline]
-#include <algorithm>
+﻿#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -112,7 +110,6 @@ int main(int argc, char** argv) {
         printRow(w.name, all);
     }
 
-    // family: 0 어려움, 1 평범, 2 넉넉
     std::printf("\n집안별 (세계: %s)\n", familyWorld.c_str());
     printHeader("집안");
     Stat byFamily[3];

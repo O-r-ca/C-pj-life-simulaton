@@ -20,7 +20,7 @@ public:
     virtual ~Engine() = default;
     virtual EventView currentEvent() = 0;
     virtual void choose(int index) = 0;
-    virtual std::vector<std::string> chronicle() = 0;  // 오래된 순
+    virtual std::vector<std::string> chronicle() = 0;
     virtual std::vector<YearRecord> yearlyRecords() = 0;
     virtual bool atRestart() = 0;
 };

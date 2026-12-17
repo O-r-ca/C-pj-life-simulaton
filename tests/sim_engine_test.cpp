@@ -21,7 +21,6 @@ const std::string kDataDir = LIFESIM_DATA_DIR;
 const std::string kStory = kDataDir + "/story/life.json";
 const std::string kScenario = kDataDir + "/scenarios/worlds.json";
 
-// 집안 -> 서울 진학 -> 학업 -> 서울 구직 -> 남음 -> 결혼 -> 가정 -> 집 -> 이직 -> 연금
 const std::vector<int> kFullLife = {0, 0, 1, 0, 0, 0, 0, 0, 0, 0};
 
 void check(bool ok, const std::string& what) {
