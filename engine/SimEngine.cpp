@@ -24,22 +24,20 @@ json readJson(const std::string& path) {
     }
 }
 
-// JSON의 수식 자리에는 숫자도 문자열도 올 수 있다
 std::string exprOf(const json& v) {
     return v.is_string() ? v.get<std::string>() : v.dump();
 }
 
-// [0, 1). 표준 분포 클래스는 구현마다 결과가 달라서 상위 24비트로 직접 만든다
 double unit(std::mt19937& rng) {
     return static_cast<double>(rng() >> 8) / 16777216.0;
 }
 
-}  // namespace
+}
 
 SimEngine::SimEngine(std::string storyPath, std::string scenarioPath, std::string worldKey, unsigned seed)
-    : storyPath_(std::move(storyPath)),
-      scenarioPath_(std::move(scenarioPath)),
-      worldKey_(std::move(worldKey)),
+    : storyPath_(storyPath),
+      scenarioPath_(scenarioPath),
+      worldKey_(worldKey),
       seed_(seed) {
     reload();
 }
@@ -68,7 +66,6 @@ void SimEngine::load() {
 void SimEngine::loadScenario() {
     const json sc = readJson(scenarioPath_);
 
-    // value()는 임시 객체를 돌려주므로, items()를 돌기 전에 지역 변수에 담아 둔다
     const json defaults = sc.value("defaults", json::object());
     const json yearly = sc.value("yearly", json::object());
     json worldParams;
@@ -110,7 +107,6 @@ void SimEngine::loadStory() {
         for (const auto& s : obj.items()) set.push_back({s.key(), exprOf(s.value())});
         return set;
     };
-    // outcomes가 없으면 그 자리의 set/log 하나가 확정 결과다
     auto parseOutcomes = [&](const json& node) {
         std::vector<Outcome> outs;
         if (node.contains("outcomes")) {
@@ -141,9 +137,9 @@ void SimEngine::loadStory() {
             choice.restart = c.value("restart", false);
             if (!choice.restart) choice.next = indexOf(c.at("next").get<std::string>());
             choice.outcomes = parseOutcomes(c);
-            scene.choices.push_back(std::move(choice));
+            scene.choices.push_back(choice);
         }
-        scenes.push_back(std::move(scene));
+        scenes.push_back(scene);
     }
 
     std::vector<Event> events;
@@ -156,11 +152,11 @@ void SimEngine::loadStory() {
         e.chance = exprOf(ev.value("chance", json(1)));
         e.repeat = ev.value("repeat", false);
         e.outcomes = parseOutcomes(ev);
-        events.push_back(std::move(e));
+        events.push_back(e);
     }
 
-    scenes_ = std::move(scenes);
-    events_ = std::move(events);
+    scenes_ = scenes;
+    events_ = events;
     current_ = indexOf(st.value("start", sceneList[0].at("id").get<std::string>()));
 }
 
@@ -197,11 +193,11 @@ void SimEngine::choose(int index) {
         const Choice& c = s.choices[index];
 
         if (c.restart) {
-            reload();  // JSON을 다시 읽고 같은 시드로 처음부터
+            reload();
             return;
         }
 
-        const double roll = unit(choiceRng_);  // 결과가 몇 개든 하나만
+        const double roll = unit(choiceRng_);
         if (const Outcome* o = pickOutcome(c.outcomes, roll)) {
             const int age = static_cast<int>(agent_.get("age"));
             apply(o->set);
@@ -217,7 +213,7 @@ void SimEngine::choose(int index) {
 }
 
 bool SimEngine::atRestart() {
-    if (!error_.empty()) return true;  // "다시 불러오기"도 처음부터 시작한다
+    if (!error_.empty()) return true;
     const auto& choices = scenes_[current_].choices;
     return std::any_of(choices.begin(), choices.end(), [](const Choice& c) { return c.restart; });
 }
@@ -241,8 +237,15 @@ std::string SimEngine::interpolate(const std::string& tmpl) const {
         const size_t close = tmpl.find('}', open);
         if (close == std::string::npos) break;
         out += tmpl.substr(pos, open - pos);
-        out += formatNumber(eval(tmpl.substr(open + 1, close - open - 1)));
+        const double value = eval(tmpl.substr(open + 1, close - open - 1));
         pos = close + 1;
+        const std::string unit = "만원";
+        if (tmpl.compare(pos, unit.size(), unit) == 0) {
+            out += formatMoney(value);
+            pos += unit.size();
+        } else {
+            out += formatNumber(value);
+        }
     }
     out += tmpl.substr(pos);
     return out;
@@ -250,7 +253,7 @@ std::string SimEngine::interpolate(const std::string& tmpl) const {
 
 void SimEngine::apply(const Assignments& set) {
     std::vector<double> values;
-    for (const auto& [name, expr] : set) values.push_back(eval(expr));
+    for (size_t i = 0; i < set.size(); ++i) values.push_back(eval(set[i].second));
     for (size_t i = 0; i < set.size(); ++i) agent_.attrs[set[i].first] = values[i];
 }
 
@@ -273,7 +276,7 @@ auto SimEngine::pickOutcome(const std::vector<Outcome>& outs, double roll) const
         if (target < weights[i]) return &outs[i];
         target -= weights[i];
     }
-    return &outs.back();  // 부동소수 오차로 끝까지 온 경우
+    return &outs.back();
 }
 
 void SimEngine::advanceTo(int age) {
@@ -305,7 +308,7 @@ void SimEngine::runEvents() {
 void SimEngine::record() {
     YearRecord r{static_cast<int>(agent_.get("age")), agent_.attrs};
     if (!records_.empty() && records_.back().age == r.age)
-        records_.back() = std::move(r);
+        records_.back() = r;
     else
-        records_.push_back(std::move(r));
+        records_.push_back(r);
 }

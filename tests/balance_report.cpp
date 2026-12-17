@@ -1,9 +1,4 @@
-// 수치 조율용 리포트. 무작위 선택 경로 N개를 모든 세계에 똑같이 넣고(같은 경로 = 같은 선택·같은 시드)
-// 세계별 요약표와, 한 세계 안의 집안별 요약표를 찍는다.
-// 전체 평균은 일부 집단에만 닿는 정책 효과를 가리므로, 집단으로 나눠 봐야 할 때 집안별 표를 본다.
-//
-//   balance_report [경로 수=400] [집안별 표에 쓸 세계 키=baseline]
-#include <algorithm>
+﻿#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -81,7 +76,7 @@ void printRow(const std::string& name, const Stat& s) {
                 s.count ? s.pension / s.count : 0, s.count ? s.health / s.count : 0);
 }
 
-}  // namespace
+}
 
 int main(int argc, char** argv) {
     const int runs = argc > 1 ? std::atoi(argv[1]) : 400;
@@ -89,7 +84,6 @@ int main(int argc, char** argv) {
     const std::string dir = LIFESIM_DATA_DIR;
     const std::string story = dir + "/story/life.json", scenario = dir + "/scenarios/worlds.json";
 
-    // 선택지 수보다 큰 번호는 % 로 맞추고, 인생이 끝나면 멈춘다
     std::vector<std::vector<int>> paths(runs);
     std::mt19937 rng(12345);
     for (auto& p : paths)
@@ -116,7 +110,6 @@ int main(int argc, char** argv) {
         printRow(w.name, all);
     }
 
-    // 집안별: family 속성 (0 어려움, 1 평범, 2 넉넉)
     std::printf("\n집안별 (세계: %s)\n", familyWorld.c_str());
     printHeader("집안");
     Stat byFamily[3];

@@ -1,4 +1,4 @@
-#include "DevTools.h"
+﻿#include "DevTools.h"
 
 #include <GLFW/glfw3.h>
 
@@ -34,21 +34,20 @@ bool saveFramebufferBmp(const std::string& path, int width, int height) {
     FILE* f = std::fopen(path.c_str(), "wb");
     if (!f) return false;
 
-    const int rowBytes = (width * 3 + 3) & ~3;  // BMP 행은 4바이트 정렬
+    const int rowBytes = (width * 3 + 3) & ~3;
     unsigned char header[54] = {'B', 'M'};
     auto put32 = [&](int at, unsigned v) {
         for (int i = 0; i < 4; ++i) header[at + i] = static_cast<unsigned char>(v >> (8 * i));
     };
-    put32(2, 54 + rowBytes * height);  // 파일 크기
-    put32(10, 54);                     // 픽셀 시작 위치
-    put32(14, 40);                     // 정보 헤더 크기
+    put32(2, 54 + rowBytes * height);
+    put32(10, 54);
+    put32(14, 40);
     put32(18, width);
     put32(22, height);
-    header[26] = 1;   // 평면 수
-    header[28] = 24;  // 픽셀당 비트
+    header[26] = 1;
+    header[28] = 24;
     std::fwrite(header, 1, sizeof(header), f);
 
-    // OpenGL도 BMP도 아래 줄부터 저장한다. RGBA → BGR
     std::vector<unsigned char> row(rowBytes, 0);
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {

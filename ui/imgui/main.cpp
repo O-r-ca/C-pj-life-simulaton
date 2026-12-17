@@ -1,4 +1,4 @@
-#include <GLFW/glfw3.h>
+﻿#include <GLFW/glfw3.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
@@ -50,7 +50,7 @@ void drawFrame(App& app) {
     ImGui::End();
 }
 
-}  // namespace
+}
 
 int main(int argc, char** argv) {
     if (!glfwInit()) return 1;

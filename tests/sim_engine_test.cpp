@@ -1,5 +1,4 @@
-// SimEngine 테스트: 수식, 재현성, 같은 선택·다른 세계, 확률 사건, 집안.
-#include <cstdio>
+﻿#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -10,6 +9,7 @@
 #include <vector>
 
 #include "Expr.h"
+#include "Records.h"
 #include "SimEngine.h"
 #include "Worlds.h"
 
@@ -21,7 +21,6 @@ const std::string kDataDir = LIFESIM_DATA_DIR;
 const std::string kStory = kDataDir + "/story/life.json";
 const std::string kScenario = kDataDir + "/scenarios/worlds.json";
 
-// 집안 → 서울 진학 → 학업 집중 → 서울 구직 → 남는다 → 결혼 → 가정 → 집 산다 → 승진·이직 → 연금 저축
 const std::vector<int> kFullLife = {0, 0, 1, 0, 0, 0, 0, 0, 0, 0};
 
 void check(bool ok, const std::string& what) {
@@ -109,7 +108,6 @@ void testWorldComparison() {
     print("세계 A (시드 2045)", a1);
     print("세계 B (시드 2045)", b1);
 
-    // 아무 선택지나 골라도 끝까지 수식 오류가 없는지
     bool anyError = false;
     std::mt19937 pickRng(7);
     for (unsigned run = 0; run < 300 && !anyError; ++run) {
@@ -159,7 +157,6 @@ void testWorldComparison() {
     check(hasError(broken), "파일 없으면 오류 화면");
 }
 
-// 집안 비율, 집안이 부모 간병 확률에 주는 영향, 위기 세계의 사건 빈도
 void testFamilyAndCrisis() {
     const int N = 1500;
     int family[3] = {0, 0, 0}, caring[3] = {0, 0, 0};
@@ -197,7 +194,6 @@ void testFamilyAndCrisis() {
           "위기 세계에서는 해당 사건이 훨씬 자주 일어남");
 }
 
-// 사건 장치만 따로 보는 작은 이야기 (임시 폴더에 만든다)
 void testEventMechanism() {
     namespace fs = std::filesystem;
     const fs::path dir = fs::temp_directory_path() / "lifesim_event_test";
@@ -231,7 +227,6 @@ void testEventMechanism() {
         e.choose(0);
         return e.chronicle();
     };
-    // 글에 word가 들어간 줄들의 나이
     auto agesWith = [](const std::vector<std::string>& lines, const std::string& word) {
         std::set<int> ages;
         for (const auto& l : lines)
@@ -253,7 +248,6 @@ void testEventMechanism() {
     }
     check(onceOk == runs, "repeat가 없는 사건은 한 인생에 정확히 한 번");
     check(neverOk == runs, "확률 0인 사건은 절대 안 일어남");
-    // 조건 사건이 사이에 껴 있어도, 낮은 확률 세계에서 일어난 해는 높은 확률 세계에서도 일어난다
     check(subsetOk == runs, "같은 운: 낮은 확률 세계의 사건은 높은 확률 세계의 부분집합");
     check(moreOk == runs, "확률이 높은 세계에서 사건이 더 자주 일어남");
 
@@ -278,11 +272,20 @@ void testEventMechanism() {
     fs::remove_all(dir, ec);
 }
 
-}  // namespace
+}
+
+void testMoney() {
+    check(formatMoney(9500) == "9,500만원", "1억 미만 금액");
+    check(formatMoney(9999.6) == "1억원", "반올림해서 1억이 되는 금액");
+    check(formatMoney(70558) == "7억 558만원", "1억 넘는 금액");
+    check(formatMoney(-14249) == "-1억 4,249만원", "음수 금액");
+    check(formatMoney(0) == "0만원", "0원");
+}
 
 int main() {
-    std::setvbuf(stdout, nullptr, _IONBF, 0);  // 중간에 죽어도 그때까지의 출력은 보이게
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
     testExpressions();
+    testMoney();
     testStory();
     testWorldComparison();
     testFamilyAndCrisis();

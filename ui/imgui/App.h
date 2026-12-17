@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <imgui.h>
 
 #include <memory>
@@ -10,13 +10,15 @@
 
 enum class Screen { Start, Life, Compare };
 
-// 칸 0은 플레이어가 사는 세계 A, 칸 1은 같은 선택을 넣어 보는 세계 B
+const int kStartAge = 19;
+const int kEndAge = 50;
+
 inline const char* const kSlotName[2] = {"세계 A", "세계 B"};
 extern const ImU32 kSlotColor[2];
 
 struct World {
     int slot = 0;
-    int index = 0;  // App::worldList 안의 번호
+    int index = 0;
     std::unique_ptr<Engine> engine;
 };
 
@@ -27,9 +29,9 @@ struct App {
     std::string name;
     unsigned seed = 0;
     World slots[2];
-    int startChoice[2] = {0, 1};  // 시작 화면에서 고른 세계
-    std::vector<int> picks;       // 지금까지 고른 선택지. 세계를 바꾸면 이 목록을 다시 재생한다
-    int version = 0;              // 선택이나 세계가 바뀔 때마다 오른다 (자동 스크롤 신호)
+    int startChoice[2] = {0, 1};
+    std::vector<int> picks;
+    int version = 0;
     int metric = 0;
 
     App();
@@ -47,6 +49,6 @@ std::string scenarioPath();
 
 YearRecord latest(Engine& e);
 std::string money(double v);
-bool splitAge(const std::string& line, int& age, std::string& text);  // "29세, 결혼했다." → 29, "결혼했다."
+bool splitAge(const std::string& line, int& age, std::string& text);
 
 bool worldCombo(const char* id, App& app, int* index, float width);

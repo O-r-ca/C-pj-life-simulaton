@@ -1,4 +1,4 @@
-#include "Expr.h"
+﻿#include "Expr.h"
 
 #include <algorithm>
 #include <cctype>
@@ -62,7 +62,6 @@ private:
 
     double parseCmp() {
         double v = parseAdd();
-        // 두 글자 연산자를 먼저 본다
         if (accept("<=")) return v <= parseAdd() ? 1 : 0;
         if (accept(">=")) return v >= parseAdd() ? 1 : 0;
         if (accept("==")) return v == parseAdd() ? 1 : 0;
@@ -152,7 +151,7 @@ private:
     }
 };
 
-}  // namespace
+}
 
 double evalExpr(const std::string& src, const VarLookup& lookup) {
     return Parser(src, lookup).parse();
